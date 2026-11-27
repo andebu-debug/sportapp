@@ -264,7 +264,7 @@ export default function Home() {
       </header>
 
       {SECTIONS.length > 1 && (
-        <nav className="tabs">
+        <nav className="tabs" style={{ gridTemplateColumns: `repeat(${SECTIONS.length}, 1fr)` }}>
           {SECTIONS.map((s) => (
             <button key={s.key} className={s.key === tab ? "on" : ""} onClick={() => pick(s.key, "")}>
               {s.emoji} {secLabel(s)}
@@ -322,9 +322,17 @@ export default function Home() {
 
         {data && (
           <>
-            <h2 className="label">{source ? tx.latestSrc : `🕒 ${tx.latest}`}</h2>
+            {(section.splitGroups && !source
+              ? [
+                  { title: tx.groupNordic, list: latest.filter((i) => i.group === "nordic") },
+                  { title: tx.groupIntl, list: latest.filter((i) => i.group !== "nordic") },
+                ]
+              : [{ title: source ? tx.latestSrc : `🕒 ${tx.latest}`, list: latest }]
+            ).map((grp) => (grp.list.length === 0 && section.splitGroups && !source ? null : (
+            <div key={grp.title}>
+            <h2 className="label">{grp.title}</h2>
             <section className="list">
-              {latest.map(show).map((i) => (
+              {grp.list.map(show).map((i) => (
                 <button key={i.link} className="row" onClick={() => openItem(i)}>
                   <div className="rbody">
                     <div className="src">
@@ -338,6 +346,8 @@ export default function Home() {
                 </button>
               ))}
             </section>
+            </div>
+            )))}
             {latest.length === 0 && !data.important?.length && <p className="msg">{tx.none}</p>}
           </>
         )}
